@@ -1,0 +1,87 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'Giving coding agents eyes in your diff viewer with MCP - Collate';
+const description = 'How Collate connects open diff windows to Claude Code and MCP clients over private Unix sockets, with context caps, line-anchored comments, and human confirmation boundaries.';
+const site = Astro.site!;
+const url = new URL('/blog/giving-coding-agents-eyes-in-your-diff-viewer-with-mcp/', site).href;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Blog', path: '/blog/' },
+  { name: 'Giving coding agents eyes in your diff viewer with MCP', path: '/blog/giving-coding-agents-eyes-in-your-diff-viewer-with-mcp/' },
+];
+
+const blogPosting = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: 'Giving coding agents eyes in your diff viewer with MCP',
+  description,
+  datePublished: '2026-12-01',
+  dateModified: '2026-12-01',
+  mainEntityOfPage: url,
+  url,
+  image: new URL('/og.png', site).href,
+  author: { '@type': 'Person', name: 'Dishant Miyani' },
+  publisher: { '@type': 'Organization', name: 'Collate', url: site.href },
+};
+
+const anchorSnippet = `pub struct Anchor {
+    pub path: String,
+    pub side: Side,
+    pub line: u32,
+    pub text: String,
+}`;
+---
+<Layout
+  title={title}
+  description={description}
+  ogType="article"
+  publishedTime="2026-12-01"
+  jsonLd={[blogPosting, breadcrumbJsonLd(site, crumbs)]}
+>
+  <Header />
+  <main class="page-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <a href="/blog/">Blog</a>
+      <span>/</span>
+      <span>Giving coding agents eyes in your diff viewer with MCP</span>
+    </nav>
+
+    <article class="prose">
+      <p style="font-size: 13px; color: var(--fg-4); margin-bottom: 10px">December 1, 2026 - 5 min read</p>
+      <h1 style="margin: 0 0 18px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Giving coding agents eyes in your diff viewer with MCP</h1>
+      <p>When a coding agent edits six files in ten seconds, the bottleneck shifts from writing code to reviewing it. Most workflows still force a clumsy dance: scan a wall of terminal output, copy file paths and line numbers into chat, explain what looks wrong, and repeat.</p>
+      <p>Collate turns that into a shared workspace. Instead of keeping your diff viewer blind to your agent, every Collate window exposes a local control socket and a built-in Model Context Protocol server via <code>collate --mcp</code>.</p>
+
+      <h2>One local socket per window</h2>
+      <p>In <a href="https://github.com/Dishant1804/Collate/blob/main/src/control.rs"><code>src/control.rs</code></a>, each running Collate window binds a Unix domain socket named by its process ID inside a user-only (<code>0o700</code>) directory: <code>~/Library/Application Support/Collate/control/&lt;pid&gt;.sock</code> on macOS and <code>$XDG_RUNTIME_DIR/collate/</code> on Linux.</p>
+      <p>Requests and responses are newline-delimited JSON objects dispatched onto the UI thread with a timeout (<code>ANSWER_WITHIN = 15s</code>) so a busy diff never wedges an agent. When you launch <code>collate --mcp</code>, it bridges standard-input MCP tool calls to whichever open window matches the agent's working directory (or a specified <code>repo</code> or <code>window</code> ID), automatically pruning stale socket files from windows that exited unexpectedly.</p>
+
+      <h2>Respecting the agent's context budget</h2>
+      <p>Dumping 90,000 lines of generated lockfile diff into an LLM context window is slow and counterproductive. The control protocol caps broad queries explicitly: <code>collate_state</code> returns up to <code>FILES_CAP = 400</code> file summaries, and <code>collate_diff</code> cuts full-patch output at <code>DIFF_CAP = 200_000</code> bytes with an instruction to request one file by path.</p>
+      <p>That nudges agents to work the way human reviewers do: inspect <code>state</code> first, switch views (<code>all</code>, <code>staged</code>, <code>unstaged</code>, <code>branch</code>, <code>history</code>) with <code>collate_show</code>, pull patches one file at a time, and move your viewport with <code>collate_open_file</code> and <code>collate_select</code> as they walk you through a change.</p>
+
+      <h2>Comments anchored to code, not fragile line numbers</h2>
+      <p>Both you and an agent can attach comments to diff lines. In <a href="https://github.com/Dishant1804/Collate/blob/main/src/diff/state.rs"><code>src/diff/state.rs</code></a>, each comment stores an <code>Anchor</code> containing the file path, side, line number, and the exact line text:</p>
+      <pre><code set:text={anchorSnippet} /></pre>
+      <p>Because the anchor remembers the line's content, comments follow the code when edits above shift line numbers around. Inside Collate, pressing <code>i</code> on selected lines sends your comment straight to the Agent pane running Claude Code alongside the diff - and as soon as the agent saves an edit, FSEvents updates the diff in milliseconds.</p>
+
+      <h2>Safe boundaries by design</h2>
+      <p>The socket directory uses <code>0o700</code> permissions specifically because Collate can stage, commit, discard, and push. The <a href="https://github.com/Dishant1804/Collate/blob/main/skills/collate/SKILL.md"><code>collate</code> skill</a> and MCP instructions separate low-risk navigation from irreversible actions:</p>
+      <ul>
+        <li><strong>Free to run:</strong> reading state or diffs, switching views, scrolling to lines, selecting ranges, and leaving review comments.</li>
+        <li><strong>Human-gated:</strong> commits, pushes, pulls, uncommits, undos, stashes, and discards require asking first, and destructive commands like discard open a native confirmation dialog inside the window that an agent leaves for you to answer.</li>
+      </ul>
+      <p>To connect Claude Code or another MCP client in under a minute, follow the <a href="/guides/mcp-coding-agents/">Agents and MCP setup guide</a>.</p>
+    </article>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

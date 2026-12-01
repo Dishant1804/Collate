@@ -1,0 +1,145 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'Compare git diff viewers - Collate';
+const description = 'How Collate compares with Kaleidoscope, Sublime Merge, Fork, Delta, and Meld on pricing, platforms, staging granularity, merge tools, and coding-agent MCP support.';
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Compare', path: '/compare/' },
+];
+
+const comparisons = [
+  {
+    href: '/compare/kaleidoscope/',
+    name: 'Collate vs Kaleidoscope',
+    summary: 'Free MIT diff and staging app for macOS and Linux compared with a commercial macOS-only diff suite.',
+  },
+  {
+    href: '/compare/sublime-merge/',
+    name: 'Collate vs Sublime Merge',
+    summary: 'A dedicated diff-first reviewer with word staging and MCP compared with a full commercial git client.',
+  },
+  {
+    href: '/compare/fork/',
+    name: 'Collate vs Fork',
+    summary: 'Native Rust review speed, worktrees, and terminal integration compared with a full macOS/Windows git GUI.',
+  },
+  {
+    href: '/compare/delta/',
+    name: 'Collate vs Delta',
+    summary: 'A GPU-rendered desktop diff window with interactive staging and 3-way merge compared with a terminal pager.',
+  },
+];
+---
+<Layout title={title} description={description} jsonLd={breadcrumbJsonLd(site, crumbs)}>
+  <Header />
+  <main class="page-wide">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <span>Compare</span>
+    </nav>
+
+    <div class="prose" style="max-width: 46rem">
+      <h1 style="margin: 0 0 14px; font-size: clamp(32px, 5vw, 52px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">How Collate compares with other git diff tools</h1>
+      <p>Different tools optimize for different parts of git. Collate focuses on reviewing changes quickly, staging down to single words, resolving merge conflicts, and letting coding agents work alongside your diff.</p>
+    </div>
+
+    <div class="shell table-wrap" style="margin-top: 28px">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>License / price</th>
+            <th>Platforms</th>
+            <th>Primary focus</th>
+            <th>Staging</th>
+            <th>3-way merge</th>
+            <th>Moved code</th>
+            <th>Coding-agent MCP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Collate</td>
+            <td>Free, MIT</td>
+            <td>macOS 13+, Linux</td>
+            <td>Diff review, PRs, graph, map</td>
+            <td>File, hunk, line, word</td>
+            <td>Built in</td>
+            <td>Yes (jump with m)</td>
+            <td>Built in (collate --mcp)</td>
+          </tr>
+          <tr>
+            <td>Kaleidoscope</td>
+            <td>Paid subscription</td>
+            <td>macOS only</td>
+            <td>Text, folder, and image diff</td>
+            <td>No repo commit workflow</td>
+            <td>Built in</td>
+            <td>Limited</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Sublime Merge</td>
+            <td>Paid license</td>
+            <td>macOS, Linux, Windows</td>
+            <td>Full git client</td>
+            <td>File, hunk, line</td>
+            <td>Built in</td>
+            <td>No</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Fork</td>
+            <td>Paid license</td>
+            <td>macOS, Windows</td>
+            <td>Full git client</td>
+            <td>File, hunk, line</td>
+            <td>Built in</td>
+            <td>No</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Delta</td>
+            <td>Free, MIT</td>
+            <td>macOS, Linux, Windows</td>
+            <td>Terminal git diff pager</td>
+            <td>Read-only (uses git add -p)</td>
+            <td>No</td>
+            <td>Color-moved via git</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Meld</td>
+            <td>Free, GPL-2.0</td>
+            <td>Linux, Windows (unofficial macOS)</td>
+            <td>2-way and 3-way file/dir diff</td>
+            <td>Manual file save</td>
+            <td>Built in</td>
+            <td>No</td>
+            <td>No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin: 40px 0 16px; font-size: 24px; font-weight: 500; letter-spacing: -0.02em">Detailed comparisons</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+      {comparisons.map((c) => (
+        <a href={c.href} class="shell" style="text-decoration: none; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-size: 17px; font-weight: 500; color: var(--fg)">{c.name}</h3>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--fg-3)">{c.summary}</p>
+        </a>
+      ))}
+    </div>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

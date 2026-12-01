@@ -1,0 +1,13 @@
+---
+import { release } from '../lib/release';
+---
+<aside class="shell" style="margin-top: 48px; border-radius: 20px; padding: 28px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between">
+  <div style="display: flex; flex-direction: column; gap: 6px; max-width: 30rem">
+    <h2 style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em">Try Collate {release.version}</h2>
+    <p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg-3)">Free, MIT licensed, no account, and no telemetry. macOS 13+ universal or Linux.</p>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 10px">
+    <a href={release.dmgUrl} download class="btn-primary" style="text-decoration: none; color: #FFFFFF; font-size: 14px; font-weight: 500; padding: 0 18px; height: 44px; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px">Download for macOS</a>
+    <a href="/#install" class="btn" style="text-decoration: none; color: var(--fg); font-size: 14px; font-weight: 500; padding: 0 18px; height: 44px; display: inline-flex; align-items: center; border-radius: 12px">Install via brew or npx</a>
+  </div>
+</aside>

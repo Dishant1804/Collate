@@ -1,0 +1,60 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'Engineering blog - Collate';
+const description = 'Engineering notes on building Collate: linear-space Myers diffing on a background watcher thread, virtual GPU rows in Rune, and connecting coding agents over MCP.';
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Blog', path: '/blog/' },
+];
+
+const posts = [
+  {
+    href: '/blog/how-collate-diffs-400-files-in-76ms/',
+    date: 'December 1, 2026',
+    readTime: '6 min read',
+    title: 'How Collate diffs 400 files in 76 ms',
+    summary: 'FSEvents filtering, linear-space Myers O(ND) diffing with rustc-hash interning, incremental DiffCache refreshes, and virtual GPU rows.',
+  },
+  {
+    href: '/blog/giving-coding-agents-eyes-in-your-diff-viewer-with-mcp/',
+    date: 'December 1, 2026',
+    readTime: '5 min read',
+    title: 'Giving coding agents eyes in your diff viewer with MCP',
+    summary: 'How local Unix sockets, collate --mcp, line-anchored comments, and context caps turn code review with AI agents into a live loop.',
+  },
+];
+---
+<Layout title={title} description={description} jsonLd={breadcrumbJsonLd(site, crumbs)}>
+  <Header />
+  <main class="page-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <span>Blog</span>
+    </nav>
+
+    <div class="prose">
+      <h1 style="margin: 0 0 14px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Engineering blog</h1>
+      <p>Architecture notes on keeping a native Rust git diff viewer fast on large repositories and connecting it to coding agents.</p>
+    </div>
+
+    <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 16px">
+      {posts.map((post) => (
+        <a href={post.href} class="shell" style="text-decoration: none; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; color: var(--fg-4)">{post.date} - {post.readTime}</span>
+          <h2 style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--fg)">{post.title}</h2>
+          <p style="margin: 0; font-size: 15px; line-height: 1.6; color: var(--fg-3)">{post.summary}</p>
+        </a>
+      ))}
+    </div>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

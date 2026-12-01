@@ -1,0 +1,135 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'How Collate diffs 400 files in 76 ms - Collate';
+const description = 'Inside Collate: FSEvents filtering in src/watcher.rs, linear-space Myers O(ND) diffing with rustc-hash line interning, incremental DiffCache, and virtual GPU rows.';
+const site = Astro.site!;
+const url = new URL('/blog/how-collate-diffs-400-files-in-76ms/', site).href;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Blog', path: '/blog/' },
+  { name: 'How Collate diffs 400 files in 76 ms', path: '/blog/how-collate-diffs-400-files-in-76ms/' },
+];
+
+const blogPosting = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: 'How Collate diffs 400 files in 76 ms',
+  description,
+  datePublished: '2026-12-01',
+  dateModified: '2026-12-01',
+  mainEntityOfPage: url,
+  url,
+  image: new URL('/og.png', site).href,
+  author: { '@type': 'Person', name: 'Dishant Miyani' },
+  publisher: { '@type': 'Organization', name: 'Collate', url: site.href },
+};
+
+const relevantSnippet = `pub fn relevant(path: &std::path::Path, git: &[PathBuf]) -> bool {
+    let Some(rel) = git.iter().find_map(|d| path.strip_prefix(d).ok()) else { return true };
+    matches!(
+        rel.components().next().map(|c| c.as_os_str().to_string_lossy()).as_deref(),
+        Some("index" | "HEAD" | "refs" | "packed-refs" | "MERGE_HEAD"
+             | "CHERRY_PICK_HEAD" | "REVERT_HEAD" | "rebase-merge" | "rebase-apply")
+    )
+}`;
+---
+<Layout
+  title={title}
+  description={description}
+  ogType="article"
+  publishedTime="2026-12-01"
+  jsonLd={[blogPosting, breadcrumbJsonLd(site, crumbs)]}
+>
+  <Header />
+  <main class="page-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <a href="/blog/">Blog</a>
+      <span>/</span>
+      <span>How Collate diffs 400 files in 76 ms</span>
+    </nav>
+
+    <article class="prose">
+      <p style="font-size: 13px; color: var(--fg-4); margin-bottom: 10px">December 1, 2026 - 6 min read</p>
+      <h1 style="margin: 0 0 18px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">How Collate diffs 400 files in 76 ms</h1>
+      <p>Most diff viewers feel fast until you switch branches on a big change, edit a file while a coding agent writes three others, or open a generated 400,000-line file. Collate is built so scrolling, typing, and staging never wait on git or diffing - even when hundreds of files changed.</p>
+
+      <h2>1. Keep git and diffing off the UI thread</h2>
+      <p>In <a href="https://github.com/Dishant1804/Collate/blob/main/src/watcher.rs"><code>src/watcher.rs</code></a>, a dedicated watcher thread runs <code>git status</code>, reads changed blobs into a snapshot, computes every file diff in parallel, and sends a finished <code>Prepared</code> value to the UI thread. The UI thread swaps in the prepared diffs and rebuilds virtual rows without ever spawning git subprocesses or running diff algorithms on the frame loop.</p>
+      <p>To avoid polling churn while still reacting instantaneously when you or an editor saves a file, Collate pairs FSEvents (on macOS) and inotify (on Linux) with a strict filter for internal git metadata:</p>
+      <pre><code set:text={relevantSnippet} /></pre>
+      <p>Only working-tree edits and the git paths that actually alter a diff (<code>index</code>, <code>HEAD</code>, <code>refs</code>, <code>packed-refs</code>, and active merge/rebase state) wake up the watcher. Object writes, reflogs, lock files, and Collate's own backups are ignored.</p>
+
+      <h2>2. Linear-space Myers O(ND) with bounded worst cases</h2>
+      <p>Collate's diff engine in <a href="https://github.com/Dishant1804/Collate/blob/main/src/diff/myers.rs"><code>src/diff/myers.rs</code></a> implements Myers' O(ND) difference algorithm using divide-and-conquer on the middle snake, so memory stays proportional to the inputs rather than quadratic in edit distance. Two practical details make a noticeable difference on real codebases:</p>
+      <ul>
+        <li><strong>Fast line interning with <code>rustc-hash</code>:</strong> Before running Myers, lines are interned into integer IDs so line comparisons reduce to cheap equality checks. Profiling showed standard SipHash accounted for roughly a fifth of total diffing time, so Collate switched to <code>rustc-hash</code> (already in the dependency tree from Rune).</li>
+        <li><strong>Bounded wholesale rewrites (<code>MAX_D = 1024</code>):</strong> Past 1,024 edits inside one subproblem, <code>middle_snake</code> stops searching and splits at the furthest diagonal reached, keeping pathologically rewritten files bounded in time without degrading output quality.</li>
+        <li><strong>One algorithm for lines and words:</strong> Because <code>diff&lt;T: Eq&gt;</code> is generic over any comparable sequence, the same linear-space Myers solver runs over interned lines for file hunks and over tokens for inline word-level highlights.</li>
+      </ul>
+
+      <h2>3. Parallel work-stealing and DiffCache</h2>
+      <p>Inside <code>watcher::prepare</code>, Collate caches built <code>FileDiff</code> values in a <code>DiffCache</code> keyed by <code>(content_hash, context_lines, ignore_whitespace)</code>. When one file changes in a 416-file review, the other 415 entries match the cache key immediately and are skipped - leaving only roughly 6 ms of work.</p>
+      <p>For cold opens or switches where multiple files need diffing at once, worker threads pull missing indices via an atomic counter (<code>AtomicUsize</code>) instead of static chunking. Big files often cluster in a directory, so dynamic work stealing keeps one thread from getting stuck behind five giant files while other cores sit idle. After moved-block detection runs across the file list, raw file text buffers are dropped before crossing to the UI thread.</p>
+
+      <h2>4. Virtual, memoised rows on the GPU</h2>
+      <p>Collate renders on the <a href="https://github.com/anomalyco/rune">Rune</a> UI framework (Metal-backed on macOS, native GPU rendering on Linux). Diff rows are virtualized and memoised in <a href="https://github.com/Dishant1804/Collate/blob/main/src/diff/state.rs"><code>src/diff/state.rs</code></a>: each row keeps a stable key tied to its line and only rebuilds when its display state or theme version changes.</p>
+
+      <h2>Measured numbers</h2>
+      <p>The repository ships a reproducible benchmark generator in <a href="https://github.com/Dishant1804/Collate/blob/main/scripts/bench-set.py"><code>scripts/bench-set.py</code></a> that clones fixed tags of Linux and Kubernetes and applies deterministic edits. Medians of 7 runs on an Apple M5 Pro:</p>
+      <div class="shell table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>Scope</th>
+              <th>Open</th>
+              <th>Refresh</th>
+              <th>Scroll frame (p99)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Large review</td>
+              <td>416 files, 95,280 changed lines</td>
+              <td>76 ms</td>
+              <td>12 ms</td>
+              <td>9.2 ms</td>
+            </tr>
+            <tr>
+              <td>Linux v6.12</td>
+              <td>323 files, 39,407 changed lines</td>
+              <td>76 ms</td>
+              <td>35 ms</td>
+              <td>10.3 ms</td>
+            </tr>
+            <tr>
+              <td>Kubernetes v1.31.0</td>
+              <td>298 files, 26,926 changed lines</td>
+              <td>55 ms</td>
+              <td>29 ms</td>
+              <td>9.5 ms</td>
+            </tr>
+            <tr>
+              <td>One huge file</td>
+              <td>400,000-line edit + 400,000-line new file</td>
+              <td>122 ms</td>
+              <td>54 ms</td>
+              <td>8.4 ms</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Memory stays compact too: 390 changed files fit in 5.5 MB, and on the Linux and Kubernetes trees most of the refresh latency comes from running <code>git status</code> across tens of thousands of tracked paths.</p>
+    </article>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

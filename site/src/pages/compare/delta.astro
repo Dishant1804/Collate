@@ -1,0 +1,83 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'Collate vs Delta - Native GPU diff app vs terminal diff pager';
+const description = 'Compare Collate and git-delta: both are fast, MIT-licensed Rust tools. Learn when a native diff window with interactive staging, 3-way merge, and MCP beats paging in the terminal.';
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Compare', path: '/compare/' },
+  { name: 'Collate vs Delta', path: '/compare/delta/' },
+];
+---
+<Layout title={title} description={description} jsonLd={breadcrumbJsonLd(site, crumbs)}>
+  <Header />
+  <main class="page-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <a href="/compare/">Compare</a>
+      <span>/</span>
+      <span>Delta</span>
+    </nav>
+
+    <article class="prose">
+      <h1 style="margin: 0 0 14px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Collate vs Delta</h1>
+      <p><a href="https://github.com/dandavison/delta">Delta</a> (<code>git-delta</code>) is one of the best open-source tools for reading <code>git diff</code> output inside a terminal. Both Delta and Collate are written in Rust and licensed under MIT, and many developers use both: Delta for quick terminal checks, and Collate when a change deserves a full interactive review.</p>
+
+      <div class="shell table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Collate</th>
+              <th>Delta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Interface</td>
+              <td>Native GPU window (Rune / Metal on macOS, X11/Wayland on Linux)</td>
+              <td>Terminal pager (stdout piped into less)</td>
+            </tr>
+            <tr>
+              <td>Live updates</td>
+              <td>FSEvents / inotify file watcher refreshes changed files in ~12 ms</td>
+              <td>One-shot snapshot per git command</td>
+            </tr>
+            <tr>
+              <td>Staging &amp; editing</td>
+              <td>Interactive staging by file, hunk, line, or word, plus inline line editing and Cmd+Z undo</td>
+              <td>Read-only display (staging uses git add -p)</td>
+            </tr>
+            <tr>
+              <td>Merge conflicts</td>
+              <td>Dedicated 3-way merge editor (git mergetool)</td>
+              <td>Highlights conflict markers in terminal diffs</td>
+            </tr>
+            <tr>
+              <td>Navigation &amp; context</td>
+              <td>File tree, Repo Map, Git Graph, inline blame, regex search, PRs &amp; Issues</td>
+              <td>Sequential scroll with optional line numbers and hyperlinks</td>
+            </tr>
+            <tr>
+              <td>Coding agents</td>
+              <td>MCP server (collate --mcp), line comments, and Agent pane</td>
+              <td>None (terminal output only)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Using Delta and Collate together</h2>
+      <p>Keep Delta as your default terminal pager for small diffs, and run <code>collate</code> (or pipe any diff via <code>git diff | collate</code>) whenever a branch grows past a screenful, needs careful line/word staging, or has merge conflicts to resolve.</p>
+    </article>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

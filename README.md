@@ -2,6 +2,8 @@
 
 A fast, lightweight git diff viewer for macOS and Linux, built on [Rune](https://github.com/anomalyco/rune).
 
+Website: [collate.dishant.site](https://collate.dishant.site)
+
 Collate shows what changed in a git repository beside a file tree and refreshes as you edit.
 Review, stage, discard and commit without leaving the diff; review GitHub pull requests too.
 

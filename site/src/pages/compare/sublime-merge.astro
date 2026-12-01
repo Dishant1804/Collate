@@ -1,0 +1,99 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'Collate vs Sublime Merge - Diff-first review vs full Git client';
+const description = 'Compare Collate and Sublime Merge: free MIT open-source Rust diff viewer for macOS and Linux vs commercial full-featured Git GUI client.';
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Compare', path: '/compare/' },
+  { name: 'Collate vs Sublime Merge', path: '/compare/sublime-merge/' },
+];
+---
+<Layout title={title} description={description} jsonLd={breadcrumbJsonLd(site, crumbs)}>
+  <Header />
+  <main class="page-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <a href="/compare/">Compare</a>
+      <span>/</span>
+      <span>Sublime Merge</span>
+    </nav>
+
+    <article class="prose">
+      <h1 style="margin: 0 0 14px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Collate vs Sublime Merge</h1>
+      <p>Sublime Merge is a fast, keyboard-oriented commercial Git GUI built by the Sublime Text team. Collate takes a narrower, diff-first approach: open a repository or branch, read every change with word-level clarity, stage exactly what belongs in the commit, and ship.</p>
+
+      <div class="shell table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Collate</th>
+              <th>Sublime Merge</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Price and license</td>
+              <td>Free and open source (MIT)</td>
+              <td>Proprietary paid license (unlimited evaluation with prompts)</td>
+            </tr>
+            <tr>
+              <td>Platforms</td>
+              <td>macOS 13+ and Linux</td>
+              <td>macOS, Linux, and Windows</td>
+            </tr>
+            <tr>
+              <td>Staging granularity</td>
+              <td>File, hunk, line, and single-word staging (p)</td>
+              <td>File, hunk, and line staging</td>
+            </tr>
+            <tr>
+              <td>Moved-code detection</td>
+              <td>Detects moved blocks across files and jumps with m</td>
+              <td>Shown as separate deletions and additions</td>
+            </tr>
+            <tr>
+              <td>GitHub PRs &amp; Issues</td>
+              <td>Built-in PR review, checks, Approve/Merge, and Issues view via gh</td>
+              <td>No built-in GitHub PR review or issue triage</td>
+            </tr>
+            <tr>
+              <td>Repository Map</td>
+              <td>Treemap sized by line counts with changed files lit and import graph</td>
+              <td>Not included</td>
+            </tr>
+            <tr>
+              <td>Coding-agent MCP</td>
+              <td>Built-in MCP server (collate --mcp) + line review comments + Agent pane</td>
+              <td>No MCP integration</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>When Collate is a better fit</h2>
+      <ul>
+        <li>You want open-source MIT software you can inspect, script, and install via Homebrew or npx with no license prompts.</li>
+        <li>Your daily workflow is reviewing uncommitted work, branch diffs against main, or GitHub pull requests rather than driving every git plumbing command from a GUI.</li>
+        <li>You work alongside AI coding agents and want them to read your diff view, jump to files, and act on line comments over MCP.</li>
+        <li>You like seeing the shape of a change across the codebase via the Repository Map and moved-block highlights.</li>
+      </ul>
+
+      <h2>When Sublime Merge is a better fit</h2>
+      <ul>
+        <li>You need Windows support alongside macOS and Linux.</li>
+        <li>You rely heavily on interactive rebase editors, reflog explorers, submodule UIs, and multi-repository branch topology management in a single git GUI.</li>
+      </ul>
+    </article>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

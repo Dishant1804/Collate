@@ -1,0 +1,98 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'Collate vs Fork - Native Rust diff viewer vs Git GUI';
+const description = 'Compare Collate and Fork on macOS and Linux availability, MIT open-source license, keyboard-driven diff review, worktree switching, and MCP coding-agent control.';
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Compare', path: '/compare/' },
+  { name: 'Collate vs Fork', path: '/compare/fork/' },
+];
+---
+<Layout title={title} description={description} jsonLd={breadcrumbJsonLd(site, crumbs)}>
+  <Header />
+  <main class="page-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <a href="/compare/">Compare</a>
+      <span>/</span>
+      <span>Fork</span>
+    </nav>
+
+    <article class="prose">
+      <h1 style="margin: 0 0 14px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Collate vs Fork</h1>
+      <p>Fork is a polished commercial Git client for macOS and Windows. Collate is a free, open-source Rust diff viewer for macOS and Linux built around fast review, worktrees, terminal workflows, and coding-agent collaboration.</p>
+
+      <div class="shell table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Collate</th>
+              <th>Fork</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Price and license</td>
+              <td>Free and open source (MIT)</td>
+              <td>Paid commercial license</td>
+            </tr>
+            <tr>
+              <td>Platforms</td>
+              <td>macOS 13+ and Linux</td>
+              <td>macOS and Windows</td>
+            </tr>
+            <tr>
+              <td>Rendering &amp; speed</td>
+              <td>Native Rust on Rune (Metal on macOS); 76 ms open on 416 files</td>
+              <td>Native AppKit / .NET</td>
+            </tr>
+            <tr>
+              <td>Staging</td>
+              <td>File, hunk, line, and single-word staging plus inline editing</td>
+              <td>File, hunk, and line staging</td>
+            </tr>
+            <tr>
+              <td>Built-in terminal &amp; worktrees</td>
+              <td>Cmd+J terminal drawer + Switch Worktree with live FSEvents refresh</td>
+              <td>Worktree sidebar and external terminal launch</td>
+            </tr>
+            <tr>
+              <td>GitHub PRs &amp; Issues</td>
+              <td>Built-in PR review, checks, merge, and Issues browser via gh</td>
+              <td>Basic repository remote helpers</td>
+            </tr>
+            <tr>
+              <td>Coding-agent MCP</td>
+              <td>Built-in MCP server (collate --mcp) + line review comments</td>
+              <td>None</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>When Collate is a better fit</h2>
+      <ul>
+        <li>You run both macOS and Linux or want a completely free, MIT-licensed tool.</li>
+        <li>You juggle multiple git worktrees alongside an integrated terminal drawer and want diffs to refresh automatically within milliseconds as commands or agents touch files.</li>
+        <li>You want GitHub pull requests, checks, issues, and the commit graph inside the same window as your diff.</li>
+      </ul>
+
+      <h2>When Fork is a better fit</h2>
+      <ul>
+        <li>You need a Windows build.</li>
+        <li>You prefer visual drag-and-drop interactive rebase, git-flow dialogs, and managing many repository branches graphically rather than from git or a terminal.</li>
+      </ul>
+    </article>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

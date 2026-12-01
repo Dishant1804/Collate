@@ -1,0 +1,97 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'Use Collate as your git difftool and git mergetool - Collate';
+const description = 'Configure Collate for git difftool and 3-way git mergetool on macOS and Linux, plus the full collate CLI reference for commits, patches, and folder comparisons.';
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Guides', path: '/guides/git-difftool-mergetool/' },
+  { name: 'git difftool and mergetool', path: '/guides/git-difftool-mergetool/' },
+];
+
+const techArticle = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'Use Collate as your git difftool and git mergetool',
+  description,
+  url: new URL('/guides/git-difftool-mergetool/', site).href,
+  datePublished: '2026-12-01',
+  author: { '@type': 'Person', name: 'Dishant Miyani' },
+  publisher: { '@type': 'Organization', name: 'Collate', url: site.href },
+};
+
+const gitConfigSnippet = `[diff]
+  tool = collate
+[difftool "collate"]
+  cmd = collate "$LOCAL" "$REMOTE" --title "$MERGED"
+[merge]
+  tool = collate
+[mergetool "collate"]
+  cmd = collate --merge "$BASE" "$LOCAL" "$REMOTE" "$MERGED"
+  trustExitCode = true`;
+
+const cliSnippet = `collate                         # open changes in the current repository
+collate main..topic             # compare two branches or commits
+collate HEAD~2                  # inspect an older commit in History
+collate --staged                # show only staged changes
+collate --split -- src/api      # split layout filtered to a folder
+collate a.rs b.rs               # compare two files
+collate old/ new/               # compare two directories
+git diff | collate              # read a patch from standard input
+collate fix.patch               # open a patch file`;
+---
+<Layout title={title} description={description} jsonLd={[techArticle, breadcrumbJsonLd(site, crumbs)]}>
+  <Header />
+  <main class="page-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <span>Guides</span>
+      <span>/</span>
+      <span>git difftool and mergetool</span>
+    </nav>
+
+    <article class="prose">
+      <h1 style="margin: 0 0 14px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Use Collate for git difftool and mergetool</h1>
+      <p>Collate includes a standalone <code>collate</code> command on macOS and Linux. Alongside opening full repository reviews, it serves as both your <code>git difftool</code> and your 3-way <code>git mergetool</code>.</p>
+
+      <h2>One-click setup inside Collate</h2>
+      <p>Open Collate and choose either:</p>
+      <ul>
+        <li><strong>Settings &gt; Review &gt; Git's diff and merge tool</strong></li>
+        <li><strong>Help &gt; Use Collate for git difftool and mergetool</strong> (or run it from the Command Palette via <code>Shift+Cmd+P</code>)</li>
+      </ul>
+      <p>Collate writes your user-level git configuration pointing directly to the installed binary and sets <code>mergetool.collate.trustExitCode = true</code> so saving a resolved merge tells git the file is ready.</p>
+
+      <h2>Manual ~/.gitconfig setup</h2>
+      <p>If you manage dotfiles in git or prefer configuring <code>~/.gitconfig</code> by hand, add:</p>
+      <pre><code set:text={gitConfigSnippet} /></pre>
+      <p>Or configure it from your shell:</p>
+      <pre><code>git config --global diff.tool collate
+git config --global difftool.collate.cmd 'collate "$LOCAL" "$REMOTE" --title "$MERGED"'
+git config --global merge.tool collate
+git config --global mergetool.collate.cmd 'collate --merge "$BASE" "$LOCAL" "$REMOTE" "$MERGED"'
+git config --global mergetool.collate.trustExitCode true</code></pre>
+
+      <h2>Resolving conflicts in the 3-way merge editor</h2>
+      <p>When a merge or rebase stops with conflicts, run <code>git mergetool</code> (or open the conflicted file inside Collate). The merge editor keeps the workflow on the keyboard:</p>
+      <ul>
+        <li><code>n</code> and <code>p</code> jump to the next or previous conflict.</li>
+        <li><code>1</code> takes <strong>Ours</strong>, <code>2</code> takes <strong>Theirs</strong>, and <code>3</code> keeps <strong>Both</strong>.</li>
+        <li>Save when every conflict is resolved; with <code>trustExitCode = true</code>, git marks the file resolved cleanly.</li>
+      </ul>
+
+      <h2>Opening diffs and patches from the CLI</h2>
+      <p>When installed via Homebrew or <code>npx collate-app@latest</code>, the <code>collate</code> launcher opens a new window for a repository or waits on stdin/file comparisons:</p>
+      <pre><code set:text={cliSnippet} /></pre>
+    </article>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

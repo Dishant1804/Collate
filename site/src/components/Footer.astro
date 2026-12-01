@@ -4,7 +4,7 @@ import { release } from '../lib/release';
 ---
 <footer style="border-top: 1px solid var(--line)">
   <div style="max-width: 1100px; margin: 0 auto; padding: 56px 24px 48px; display: flex; flex-wrap: wrap; gap: 40px">
-    <div style="flex: 2 1 300px; display: flex; flex-direction: column; gap: 16px">
+    <div style="flex: 2 1 240px; display: flex; flex-direction: column; gap: 16px">
       <a href="/#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg)">
         <Logo size={30} />
         <span style="font-size: 17px; font-weight: 600">Collate</span>
@@ -24,22 +24,34 @@ import { release } from '../lib/release';
       <p style="margin: 0; font-size: 13px; color: var(--fg-4)">© 2026 Collate. MIT licensed.</p>
       <a href="https://usefulshelf.co/?utm_source=collate.dishant.site&amp;utm_medium=referral&amp;utm_campaign=badge&amp;utm_content=lime" target="_blank" rel="nofollow noopener" style="align-self: flex-start"><img src="https://usefulshelf.co/badge/usefulshelf.svg?theme=lime" alt="Featured on UsefulShelf" width="248" height="66" style="display: block" /></a>
     </div>
-    <nav aria-label="Product" style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px">
+    <nav aria-label="Product" style="flex: 1 1 130px; display: flex; flex-direction: column; gap: 4px">
       <span style="font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-4); padding-bottom: 10px">Product</span>
       <a href={release.dmgUrl} download style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Download</a>
       <a href="/#features" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Features</a>
       <a href="/#speed" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Speed</a>
       <a href="/#command" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Command line</a>
+      <a href="/#faq" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">FAQ</a>
       <a href="https://github.com/Dishant1804/Collate/releases" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Changelog</a>
+    </nav>
+    <nav aria-label="Compare" style="flex: 1 1 130px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-4); padding-bottom: 10px">Compare</span>
+      <a href="/compare/" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">All tools</a>
+      <a href="/compare/kaleidoscope/" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">vs Kaleidoscope</a>
+      <a href="/compare/sublime-merge/" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">vs Sublime Merge</a>
+      <a href="/compare/fork/" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">vs Fork</a>
+      <a href="/compare/delta/" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">vs Delta</a>
     </nav>
     <nav aria-label="Resources" style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px">
       <span style="font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-4); padding-bottom: 10px">Resources</span>
+      <a href="/guides/git-difftool-mergetool/" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Difftool &amp; mergetool</a>
+      <a href="/guides/mcp-coding-agents/" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Agents and MCP</a>
+      <a href="/blog/" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Engineering blog</a>
       <a href="https://github.com/Dishant1804/Collate" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">GitHub</a>
       <a href="https://github.com/Dishant1804/Collate#keys" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Keyboard shortcuts</a>
-      <a href="https://github.com/Dishant1804/Collate#agents" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Agents and MCP</a>
       <a href="https://github.com/Dishant1804/Collate/blob/main/CONTRIBUTING.md" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Contributing</a>
+      <a href="/llms.txt" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">llms.txt</a>
     </nav>
-    <nav aria-label="Legal" style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px">
+    <nav aria-label="Legal" style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 4px">
       <span style="font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-4); padding-bottom: 10px">Legal</span>
       <a href="https://github.com/Dishant1804/Collate#what-collate-stores-and-sends" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">Privacy</a>
       <a href="https://github.com/Dishant1804/Collate/blob/main/LICENSE" style="text-decoration: none; color: var(--fg-2); font-size: 15px; padding: 6px 0">MIT license</a>

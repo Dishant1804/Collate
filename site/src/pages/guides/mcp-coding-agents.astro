@@ -1,0 +1,84 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageCta from '../../components/PageCta.astro';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const title = 'Connect coding agents to Collate over MCP - Collate';
+const description = 'How to wire Claude Code or any MCP client to collate --mcp so coding agents can inspect open diffs, jump to files and lines, leave comments, and answer review feedback.';
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Collate', path: '/' },
+  { name: 'Guides', path: '/guides/mcp-coding-agents/' },
+  { name: 'Agents and MCP', path: '/guides/mcp-coding-agents/' },
+];
+
+const techArticle = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'Connect coding agents to Collate over MCP',
+  description,
+  url: new URL('/guides/mcp-coding-agents/', site).href,
+  datePublished: '2026-12-01',
+  author: { '@type': 'Person', name: 'Dishant Miyani' },
+  publisher: { '@type': 'Organization', name: 'Collate', url: site.href },
+};
+
+const mcpJsonSnippet = `{
+  "mcpServers": {
+    "collate": {
+      "command": "collate",
+      "args": ["--mcp"]
+    }
+  }
+}`;
+---
+<Layout title={title} description={description} jsonLd={[techArticle, breadcrumbJsonLd(site, crumbs)]}>
+  <Header />
+  <main class="page-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Collate</a>
+      <span>/</span>
+      <span>Guides</span>
+      <span>/</span>
+      <span>Agents and MCP</span>
+    </nav>
+
+    <article class="prose">
+      <h1 style="margin: 0 0 14px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Review coding-agent changes over MCP</h1>
+      <p>Every open Collate window listens on a private local Unix socket, and <code>collate --mcp</code> exposes a Model Context Protocol server over standard input and output. Your coding agent can see the exact view you are reading, jump to files or line numbers, leave review comments, and apply edits that appear live in the diff.</p>
+
+      <h2>Registering the MCP server</h2>
+      <p>For Claude Code, the repository ships an installer script that copies the <code>collate</code> skill into <code>~/.claude/skills/collate</code> and registers the MCP server at user scope:</p>
+      <pre><code>git clone https://github.com/Dishant1804/Collate.git
+cd Collate
+./scripts/install-agent.sh</code></pre>
+      <p>For any other MCP-capable client, point it at your <code>collate</code> binary (run <code>which collate</code> or use the full path to <code>~/.local/bin/collate</code> if your client does not inherit your shell <code>PATH</code>) with <code>--mcp</code>:</p>
+      <pre><code set:text={mcpJsonSnippet} /></pre>
+      <p>You can also read the full skill specification in <a href="https://github.com/Dishant1804/Collate/blob/main/skills/collate/SKILL.md">skills/collate/SKILL.md</a>.</p>
+
+      <h2>Available MCP tools</h2>
+      <ul>
+        <li><code>collate_windows</code> and <code>collate_launch</code> list running windows by process ID and repository or launch Collate on a folder.</li>
+        <li><code>collate_state</code> returns the active repository, branch, view (<code>all</code>, <code>staged</code>, <code>unstaged</code>, <code>branch</code>, <code>history</code>), visible files, selection, open dialog, and status notice.</li>
+        <li><code>collate_show</code> switches between <code>all</code>, <code>staged</code>, <code>unstaged</code>, <code>branch</code>, <code>history</code>, <code>pulls</code>, <code>issues</code>, and <code>map</code>.</li>
+        <li><code>collate_open_file</code> and <code>collate_select</code> scroll the diff to a file and select specific line ranges on either the <code>new</code> or <code>old</code> side.</li>
+        <li><code>collate_diff</code> reads the current patch for one file or all files (capped at 200 KB so large diffs do not flood the agent context).</li>
+        <li><code>collate_comments</code>, <code>collate_comment</code>, and <code>collate_delete_comment</code> read and write line-anchored review notes.</li>
+        <li><code>collate_commands</code> and <code>collate_run</code> list and execute menu commands by ID, while <code>collate_say</code> posts a short notice at the bottom of the window.</li>
+      </ul>
+
+      <h2>Human-in-the-loop review workflow</h2>
+      <p>Two habits keep agent reviews fast and safe:</p>
+      <ol>
+        <li><strong>Diff-to-agent feedback:</strong> Press <code>c</code> to attach comments to specific lines or select lines and press <code>i</code> to send them straight to the built-in Agent pane running Claude Code beside your diff.</li>
+        <li><strong>Confirmation boundaries:</strong> Agents can navigate, read diffs, and leave review notes freely, while destructive or remote operations like discards open native confirmation dialogs for you to answer and commit/push commands require your explicit confirmation.</li>
+      </ol>
+      <p>For the engineering architecture behind the socket protocol and comment anchoring, see <a href="/blog/giving-coding-agents-eyes-in-your-diff-viewer-with-mcp/">Giving coding agents eyes in your diff viewer with MCP</a>.</p>
+    </article>
+
+    <PageCta />
+  </main>
+  <Footer />
+</Layout>

@@ -7,7 +7,7 @@
   "os": ["darwin", "linux"],
   "engines": { "node": ">=18" },
   "repository": { "type": "git", "url": "git+https://github.com/Dishant1804/Collate.git", "directory": "npm" },
-  "homepage": "https://github.com/Dishant1804/Collate",
-  "keywords": ["git", "diff", "macos", "linux", "code-review"],
+  "homepage": "https://collate.dishant.site",
+  "keywords": ["git", "diff", "diff-viewer", "git-client", "difftool", "mergetool", "mcp", "macos", "linux", "code-review"],
   "license": "MIT"
 }

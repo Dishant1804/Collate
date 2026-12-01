@@ -4,6 +4,8 @@ version = "1.8.0"
 edition = "2024"
 license = "MIT"
 description = "A fast, lightweight git diff viewer for macOS and Linux, built on Rune."
+homepage = "https://collate.dishant.site"
+repository = "https://github.com/Dishant1804/Collate"
 
 [dependencies]
 # Accessibility, the Metal renderer (macOS only) and SVG images (a changed SVG is drawn).

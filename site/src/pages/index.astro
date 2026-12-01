@@ -8,8 +8,10 @@ import Features from '../components/Features.astro';
 import Speed from '../components/Speed.astro';
 import Tour from '../components/Tour.astro';
 import Commands from '../components/Commands.astro';
+import Faq from '../components/Faq.astro';
 import Install from '../components/Install.astro';
 import Footer from '../components/Footer.astro';
+import { faqItems } from '../lib/faq';
 import { release } from '../lib/release';
 
 const title = 'Collate - Fast git diff viewer for Mac and Linux';
@@ -19,14 +21,14 @@ const abs = (path: string) => new URL(path, site).href;
 const shots = ['diff', 'graph', 'pr', 'map', 'issues', 'agent'];
 
 // What search engines show for an app: free, for macOS and Linux, its version, download and screenshots.
-const jsonLd = {
+const softwareAppJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'Collate',
   description,
   applicationCategory: 'DeveloperApplication',
   applicationSubCategory: 'Git client',
-  operatingSystem: 'macOS 13 or later, Linux',
+  operatingSystem: 'macOS 13 or later, Linux (x86_64, arm64)',
   softwareVersion: release.version,
   downloadUrl: release.dmgUrl,
   url: site.href,
@@ -35,10 +37,27 @@ const jsonLd = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   isAccessibleForFree: true,
   license: 'https://github.com/Dishant1804/Collate/blob/main/LICENSE',
-  sameAs: ['https://github.com/Dishant1804/Collate', 'https://www.npmjs.com/package/collate-app'],
+  sameAs: [
+    'https://github.com/Dishant1804/Collate',
+    'https://www.npmjs.com/package/collate-app',
+    'https://github.com/Dishant1804/homebrew-tap',
+  ],
+};
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
 };
 ---
-<Layout title={title} description={description} jsonLd={jsonLd}>
+<Layout title={title} description={description} jsonLd={[softwareAppJsonLd, faqJsonLd]}>
   <Header />
   <main>
     <Hero />
@@ -48,6 +67,7 @@ const jsonLd = {
     <Speed />
     <Tour />
     <Commands />
+    <Faq />
     <Install />
   </main>
   <Footer />
